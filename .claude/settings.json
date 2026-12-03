@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(*)",
+      "Edit(*)",
+      "Write(*)",
+      "Read(*)",
+      "Glob(*)",
+      "Grep(*)",
+      "WebFetch(*)",
+      "WebSearch(*)",
+      "mcp__angular-cli__*",
+      "mcp__mssql__*",
+      "mcp__chrome-devtools__*",
+      "mcp__ado__*",
+      "mcp__github-copilot__*"
+    ],
+    "deny": [
+      "mcp__claude_ai_Atlassian__*",
+      "mcp__claude_ai_bioRxiv__*",
+      "mcp__claude_ai_Clinical_*",
+      "mcp__claude_ai_PubMed__*"
+    ]
+  }
+}
