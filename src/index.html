@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mythri Fashions — Women’s Ethnic Wear | Sarees, Lehengas &amp; Suits</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Mythri Fashions — shop Kanchipuram &amp; Banarasi sarees, bridal silks, lehengas, salwar suits and kurtis. Free shipping above ₹1,999 and easy 15-day returns." />
+    <meta name="theme-color" content="#3a0b2f" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="alternate icon" href="favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@400;500;600;700&display=swap"
+    />
+    <script>
+      // Apply saved / system theme before first paint to avoid a flash.
+      try {
+        var d = JSON.parse(localStorage.getItem('mf-dark'));
+        if (d === null) d = matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = d ? 'dark' : 'light';
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

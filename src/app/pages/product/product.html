@@ -1,0 +1,187 @@
+@if (product(); as p) {
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a> /
+      <a routerLink="/shop" [queryParams]="{ category: p.category }">{{ products.categoryLabel(p.category) }}</a> /
+      <span>{{ p.name }}</span>
+    </nav>
+
+    <div class="pdp">
+      <!-- Gallery -->
+      <div class="gallery">
+        <div class="thumbs">
+          @for (v of views(); track $index; let i = $index) {
+            <button [class.active]="activeView() === i" (click)="activeView.set(i)" [attr.aria-label]="'View ' + (i + 1)">
+              <img [src]="v" [alt]="p.name + ' view ' + (i + 1)" appImgFallback />
+            </button>
+          }
+        </div>
+        <div
+          class="main-img"
+          [class.zoom]="zoom()"
+          (mouseenter)="zoom.set(true)"
+          (mouseleave)="zoom.set(false)"
+          (mousemove)="move($event)"
+        >
+          @for (v of views(); track $index; let i = $index) {
+            <img [src]="v" [alt]="p.name" [class.show]="activeView() === i" [style.transform-origin]="origin()" appImgFallback />
+          }
+          @if (off()) { <span class="badge badge-sale off">-{{ off() }}%</span> }
+          <button class="wish" [class.active]="wished()" (click)="wishlist.toggle(p)" [attr.aria-label]="wished() ? 'Remove from wishlist' : 'Add to wishlist'">
+            <app-icon name="heart" [filled]="wished()" [size]="22" />
+          </button>
+          <div class="mobile-dots">
+            @for (v of views(); track $index; let i = $index) {
+              <span [class.active]="activeView() === i"></span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Info -->
+      <div class="info">
+        <span class="eyebrow">{{ products.categoryLabel(p.category) }}</span>
+        <h1>{{ p.name }}</h1>
+        <div class="meta-row">
+          <app-rating [value]="p.rating" [count]="p.reviews" [size]="16" />
+          <button class="share" (click)="share()"><app-icon name="share" [size]="16" /> Share</button>
+        </div>
+
+        <div class="price-row">
+          <span class="price">{{ p.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+          @if (off()) {
+            <span class="mrp">MRP {{ p.mrp | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+            <span class="save">Save {{ p.mrp - p.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+          }
+        </div>
+        <small class="tax">Inclusive of all taxes</small>
+        @if (p.stock !== undefined) {
+          @if (p.stock === 0) { <span class="stock-note out">Currently out of stock</span> }
+          @else if (p.stock <= 5) { <span class="stock-note low">🔥 Hurry — only {{ p.stock }} left!</span> }
+          @else { <span class="stock-note ok"><app-icon name="check" [size]="14" /> In stock, ready to ship</span> }
+        }
+
+        <div class="offer">
+          <app-icon name="tag" [size]="18" />
+          <span>Use <b>MYTHRI10</b> for an extra 10% off · <b>FESTIVE20</b> for 20% off</span>
+        </div>
+
+        <div class="opt">
+          <span class="opt-label">Colour: <b>{{ color() }}</b></span>
+          <div class="row">
+            @for (c of p.colors; track c.name) {
+              <button class="color-dot" [class.active]="color() === c.name" [style.--dot]="c.hex" (click)="color.set(c.name)" [attr.aria-label]="c.name" [title]="c.name"></button>
+            }
+          </div>
+        </div>
+
+        <div class="opt" id="size-picker">
+          <div class="opt-top">
+            <span class="opt-label">Size: <b>{{ size() || 'Select a size' }}</b></span>
+            @if (p.sizes.length > 1) {
+              <button class="link" (click)="showGuide.set(!showGuide())"><app-icon name="ruler" [size]="16" /> Size guide</button>
+            }
+          </div>
+          <div class="row" [class.shake]="sizeError()">
+            @for (s of p.sizes; track s) {
+              <button class="size-chip" [class.active]="size() === s" (click)="size.set(s); sizeError.set(false)">{{ s }}</button>
+            }
+          </div>
+          @if (sizeError()) { <small class="err">Please select a size to continue</small> }
+          @if (showGuide()) {
+            <div class="guide">
+              <table>
+                <thead><tr><th>Size</th><th>Bust (in)</th><th>Waist (in)</th><th>Hip (in)</th></tr></thead>
+                <tbody>
+                  <tr><td>XS / S</td><td>32–34</td><td>26–28</td><td>35–37</td></tr>
+                  <tr><td>M</td><td>36</td><td>30</td><td>39</td></tr>
+                  <tr><td>L</td><td>38</td><td>32</td><td>41</td></tr>
+                  <tr><td>XL / XXL</td><td>40–42</td><td>34–36</td><td>43–45</td></tr>
+                </tbody>
+              </table>
+            </div>
+          }
+        </div>
+
+        <div class="buy">
+          <div class="stepper lg">
+            <button (click)="qty.set(qty() > 1 ? qty() - 1 : 1)" aria-label="Decrease quantity"><app-icon name="minus" [size]="16" /></button>
+            <span>{{ qty() }}</span>
+            <button (click)="qty.set(qty() < 10 ? qty() + 1 : 10)" aria-label="Increase quantity"><app-icon name="plus" [size]="16" /></button>
+          </div>
+          <button class="btn btn-primary btn-lg grow" (click)="add()" [disabled]="p.stock === 0"><app-icon name="bag" [size]="18" /> {{ p.stock === 0 ? 'Sold out' : 'Add to Bag' }}</button>
+          <button class="btn btn-outline btn-lg grow" (click)="add(true)" [disabled]="p.stock === 0">Buy Now</button>
+        </div>
+
+        <div class="pin">
+          <span class="opt-label"><app-icon name="truck" [size]="16" /> Check delivery</span>
+          <form class="pin-form" (submit)="$event.preventDefault(); checkPin()">
+            <input #pin inputmode="numeric" maxlength="6" placeholder="Enter pincode" [value]="pincode()" (input)="pincode.set(pin.value); pinError.set(false)" aria-label="Pincode" />
+            <button class="link" type="submit">Check</button>
+          </form>
+          @if (delivery(); as d) {
+            <small class="ok"><app-icon name="check" [size]="14" /> Delivery by {{ d | date: 'EEE, d MMM' }} · COD available</small>
+          }
+          @if (pinError()) { <small class="err">Enter a valid 6-digit pincode</small> }
+        </div>
+
+        <div class="perks">
+          <div><app-icon name="truck" /> <span>Free shipping<br /><small>above ₹1,999</small></span></div>
+          <div><app-icon name="refresh" /> <span>15-day<br /><small>easy returns</small></span></div>
+          <div><app-icon name="shield" /> <span>100% genuine<br /><small>quality assured</small></span></div>
+        </div>
+
+        <div class="accordion">
+          @for (sec of [
+            { key: 'details', title: 'Product details' },
+            { key: 'fabric', title: 'Fabric & care' },
+            { key: 'shipping', title: 'Shipping & returns' }
+          ]; track sec.key) {
+            <div class="acc" [class.open]="openPanel() === sec.key">
+              <button class="acc-head" (click)="toggle(sec.key)" [attr.aria-expanded]="openPanel() === sec.key">
+                {{ sec.title }} <app-icon name="plus" [size]="18" />
+              </button>
+              <div class="acc-body">
+                <div>
+                  @switch (sec.key) {
+                    @case ('details') { <p>{{ p.description }}</p> }
+                    @case ('fabric') { <p><b>Fabric:</b> {{ p.fabric }}.<br />Gentle hand wash or dry clean recommended. Store in a cool, dry place away from direct sunlight.</p> }
+                    @case ('shipping') { <p>Dispatched within 24 hours. Free shipping on orders above ₹1,999. Easy 15-day returns and exchanges with free pickup.</p> }
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (related().length) {
+      <section class="section">
+        <div class="section-head" appReveal>
+          <div><span class="eyebrow">Complete the look</span><h2>You may also like</h2></div>
+          <a routerLink="/shop" [queryParams]="{ category: p.category }" class="link-arrow">View more <app-icon name="arrow-right" [size]="16" /></a>
+        </div>
+        <div class="product-grid">
+          @for (r of related(); track r.id) { <app-product-card [product]="r" /> }
+        </div>
+      </section>
+    }
+  </div>
+
+  <!-- Mobile sticky buy bar -->
+  <div class="sticky-buy">
+    <div>
+      <b>{{ p.price | currency: 'INR' : 'symbol' : '1.0-0' }}</b>
+      <small>{{ size() ? 'Size ' + size() : 'Select size' }}</small>
+    </div>
+    <button class="btn btn-primary grow" (click)="add()" [disabled]="p.stock === 0"><app-icon name="bag" [size]="18" /> {{ p.stock === 0 ? 'Sold out' : 'Add to Bag' }}</button>
+  </div>
+} @else {
+  <div class="container empty-state">
+    <div class="empty-icon"><app-icon name="search" [size]="36" /></div>
+    <h3>Product not found</h3>
+    <p>This item may no longer be available.</p>
+    <a routerLink="/shop" class="btn btn-primary">Browse the shop</a>
+  </div>
+}

@@ -1,0 +1,38 @@
+{
+  "mcpServers": {
+    "angular-cli": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@angular/cli@latest", "mcp"]
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "chrome-devtools-mcp@latest"]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
+    },
+    "context7": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@upstash/context7-mcp@latest"]
+    },
+    "mssql": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "mssql-mcp-server@latest"],
+      "env": {
+        "MSSQL_CONNECTION_STRING": "${MSSQL_CONNECTION_STRING:-Data Source=localhost\\SQLEXPRESS; Initial Catalog=MythriFashion; Integrated Security=SSPI; TrustServerCertificate=True;}",
+        "MSSQL_ENABLE_EXECUTE_QUERY": "true"
+      }
+    },
+    "ado": {
+      "type": "stdio",
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@azure-devops/mcp@latest", "${ADO_ORG:-your-ado-org}"]
+    }
+  }
+}
