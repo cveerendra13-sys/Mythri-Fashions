@@ -1,0 +1,151 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/">Home</a> / <span>Shop</span></nav>
+    <h1>{{ title() }}</h1>
+    <p>{{ results().length }} handpicked styles for her</p>
+  </div>
+</section>
+
+<div class="container layout">
+  <!-- Filters: sidebar on desktop, bottom sheet on mobile -->
+  <div class="overlay sheet-overlay" [class.open]="sheetOpen()" (click)="sheetOpen.set(false)"></div>
+  <aside class="filters" [class.open]="sheetOpen()" aria-label="Filters">
+    <div class="sheet-handle"></div>
+    <div class="f-head">
+      <h3><app-icon name="filter" [size]="18" /> Filters</h3>
+      @if (chips().length) { <button class="link" (click)="clearAll()">Clear all</button> }
+    </div>
+
+    <div class="f-group">
+      <h4>Search</h4>
+      <div class="f-search">
+        <app-icon name="search" [size]="16" />
+        <input #s type="search" placeholder="Search products" [value]="query()" (input)="query.set(s.value)" />
+      </div>
+    </div>
+
+    <div class="f-group">
+      <h4>Category</h4>
+      @for (c of products.categories; track c.key) {
+        <label class="check">
+          <input type="checkbox" [checked]="cats().includes(c.key)" (change)="toggle(cats, c.key)" />
+          <span class="box"><app-icon name="check" [size]="12" [stroke]="3" /></span>
+          {{ c.label }} <small>{{ countFor(c.key) }}</small>
+        </label>
+      }
+    </div>
+
+    <div class="f-group">
+      <h4>Occasion</h4>
+      <div class="sizes">
+        @for (o of occasionList; track o.key) {
+          <button class="chip" [class.active]="occs().includes(o.key)" (click)="toggle(occs, o.key)">{{ o.label }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="f-group">
+      <h4>Fabric</h4>
+      <div class="sizes">
+        @for (f of fabricList; track f) {
+          <button class="chip" [class.active]="fabs().includes(f)" (click)="toggle(fabs, f)">{{ f }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="f-group">
+      <h4>Max price <b>{{ maxPrice() | currency: 'INR' : 'symbol' : '1.0-0' }}</b></h4>
+      <input
+        #r
+        type="range"
+        class="range"
+        min="500"
+        [max]="priceCap()"
+        step="500"
+        [value]="maxPrice()"
+        (input)="maxPrice.set(+r.value)"
+        [style.--fill]="pricePct() + '%'"
+        aria-label="Maximum price"
+      />
+      <div class="range-labels"><span>₹500</span><span>{{ priceCap() | currency: 'INR' : 'symbol' : '1.0-0' }}</span></div>
+    </div>
+
+    <div class="f-group">
+      <h4>Size</h4>
+      <div class="sizes">
+        @for (s of allSizes; track s) {
+          <button class="size-chip" [class.active]="sizes().includes(s)" (click)="toggle(sizes, s)">{{ s }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="f-group">
+      <h4>Rating</h4>
+      <div class="sizes">
+        @for (r of [4.5, 4, 0]; track r) {
+          <button class="chip" [class.active]="minRating() === r" (click)="minRating.set(r)">{{ r ? r + '★ & up' : 'Any' }}</button>
+        }
+      </div>
+    </div>
+
+    <div class="f-group">
+      <label class="switch">
+        <input type="checkbox" [checked]="onSale()" (change)="onSale.set(!onSale())" />
+        <span class="track"><span class="thumb"></span></span>
+        Only show items on sale
+      </label>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn btn-outline" (click)="clearAll()">Reset</button>
+      <button class="btn btn-primary" (click)="sheetOpen.set(false)">Show {{ results().length }} results</button>
+    </div>
+  </aside>
+
+  <!-- Results -->
+  <section class="results">
+    <div class="toolbar">
+      <button class="btn btn-outline btn-sm filter-btn" (click)="sheetOpen.set(true)">
+        <app-icon name="filter" [size]="16" /> Filters
+        @if (chips().length) { <span class="dot">{{ chips().length }}</span> }
+      </button>
+      <span class="found">{{ results().length }} products</span>
+      <div class="tools">
+        <label class="select">
+          <span class="sr-only">Sort by</span>
+          <select #sortSel [value]="sort()" (change)="sort.set($any(sortSel.value))">
+            @for (s of sorts; track s.key) { <option [value]="s.key">{{ s.label }}</option> }
+          </select>
+          <app-icon name="chevron-down" [size]="16" />
+        </label>
+        <div class="seg" role="group" aria-label="Layout">
+          <button [class.active]="view() === 'grid'" (click)="view.set('grid')" aria-label="Grid view"><app-icon name="grid" [size]="16" /></button>
+          <button [class.active]="view() === 'list'" (click)="view.set('list')" aria-label="List view"><app-icon name="list" [size]="16" /></button>
+        </div>
+      </div>
+    </div>
+
+    @if (chips().length) {
+      <div class="chips">
+        @for (c of chips(); track c.label) {
+          <button class="chip active removable" (click)="c.clear()">{{ c.label }} <app-icon name="x" [size]="14" /></button>
+        }
+      </div>
+    }
+
+    @if (results().length) {
+      <div [class]="view() === 'grid' ? 'product-grid' : 'product-list'">
+        @for (p of results(); track p.id) {
+          <app-product-card [product]="p" [layout]="view()" class="fade-in" />
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-icon"><app-icon name="search" [size]="36" /></div>
+        <h3>No products found</h3>
+        <p>Try removing some filters or searching for something else.</p>
+        <button class="btn btn-primary" (click)="clearAll()">Clear filters</button>
+      </div>
+    }
+  </section>
+</div>

@@ -1,0 +1,258 @@
+<!-- HERO -->
+<section
+  class="hero"
+  (mouseenter)="paused.set(true)"
+  (mouseleave)="paused.set(false)"
+  (pointerdown)="pointerDown($event)"
+  (pointerup)="pointerUp($event)"
+  aria-roledescription="carousel"
+>
+  @for (s of slides; track s.title; let i = $index) {
+    <div class="slide" [class.active]="active() === i" [attr.aria-hidden]="active() !== i">
+      <img [src]="img(s.image, 1600)" [alt]="s.title" appImgFallback [attr.fetchpriority]="i === 0 ? 'high' : null" draggable="false" />
+      <div class="shade"></div>
+      <div class="container content">
+        <span class="eyebrow light">{{ s.eyebrow }}</span>
+        <h1>{{ s.title }}</h1>
+        <p>{{ s.text }}</p>
+        <div class="cta">
+          <a class="btn btn-gold btn-lg" [routerLink]="s.link" [queryParams]="s.query" [attr.tabindex]="active() === i ? 0 : -1">
+            {{ s.cta }} <app-icon name="arrow-right" [size]="18" />
+          </a>
+          <a class="btn btn-glass btn-lg" routerLink="/shop" [attr.tabindex]="active() === i ? 0 : -1">View All Collections</a>
+        </div>
+        <ul class="usps">
+          @for (u of usps; track u.label) {
+            <li><span><app-icon [name]="u.icon" [size]="18" /></span>{{ u.label }}</li>
+          }
+        </ul>
+      </div>
+    </div>
+  }
+
+  <button class="arrow prev" (click)="prev()" aria-label="Previous slide"><app-icon name="chevron-left" [size]="24" /></button>
+  <button class="arrow next" (click)="next()" aria-label="Next slide"><app-icon name="chevron-right" [size]="24" /></button>
+
+  <div class="dots">
+    @for (s of slides; track s.title; let i = $index) {
+      <button [class.active]="active() === i" [class.paused]="paused()" (click)="go(i)" [attr.aria-label]="'Go to slide ' + (i + 1)"><span></span></button>
+    }
+  </div>
+</section>
+
+<!-- SHOP BY OCCASION -->
+<section class="container occasions-wrap">
+  <div class="occasions">
+    @for (o of occasions; track o.key; let i = $index) {
+      <a class="occ" routerLink="/shop" [queryParams]="{ occasion: o.key }" [appReveal]="i * 80">
+        <span class="ring"><img [src]="pimg(o, 300)" [alt]="o.label" appImgFallback /></span>
+        <b>{{ o.label }}</b>
+      </a>
+    }
+    <a class="occ" routerLink="/shop" [queryParams]="{ category: 'bridal' }" [appReveal]="320">
+      <span class="ring gold"><app-icon name="sparkles" [size]="30" /></span>
+      <b>Bridal Edit</b>
+    </a>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+<section class="section container">
+  <div class="section-head center" appReveal>
+    <div>
+      <span class="eyebrow">Collections</span>
+      <h2>Shop by Style</h2>
+      <span class="divider"></span>
+    </div>
+  </div>
+
+  <div class="cats">
+    @for (c of categories; track c.key; let i = $index) {
+      <a class="cat" [class.big]="i === 0" routerLink="/shop" [queryParams]="{ category: c.key }" [appReveal]="i * 90">
+        <img [src]="img(c.image, i === 0 ? 900 : 600)" [alt]="c.label" loading="lazy" appImgFallback />
+        <div class="cat-info">
+          <h3>{{ c.label }}</h3>
+          <p>{{ c.blurb }}</p>
+          <span class="cat-cta">Explore <app-icon name="arrow-right" [size]="16" /></span>
+        </div>
+      </a>
+    }
+  </div>
+</section>
+
+<!-- SHOP UNDER BUDGET -->
+<section class="section budget-sec">
+  <div class="container">
+    <div class="section-head center" appReveal>
+      <div>
+        <span class="eyebrow">Smart picks</span>
+        <h2>Shop Under Budget</h2>
+        <span class="divider"></span>
+      </div>
+    </div>
+    <div class="budgets">
+      @for (b of budgets; track b.label; let i = $index) {
+        <a class="arch" routerLink="/shop" [queryParams]="b.query" [appReveal]="i * 90">
+          <span class="arch-img"><img [src]="img(b.image, 500)" [alt]="b.label" loading="lazy" appImgFallback /></span>
+          <span class="arch-text">
+            <small>{{ b.label }}</small>
+            <b>Under {{ b.price | currency: 'INR' : 'symbol' : '1.0-0' }}</b>
+            <span class="shop-now">Shop now <app-icon name="arrow-right" [size]="14" /></span>
+          </span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- TRENDING -->
+<section class="section container">
+  <div class="section-head center" appReveal>
+    <div>
+      <span class="eyebrow">Handpicked for you</span>
+      <h2>Trending Now</h2>
+      <span class="divider"></span>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" appReveal>
+    @for (t of tabs; track t.key) {
+      <button role="tab" [class.active]="tab() === t.key" [attr.aria-selected]="tab() === t.key" (click)="tab.set(t.key)">{{ t.label }}</button>
+    }
+  </div>
+  <div class="product-grid">
+    @for (p of trending(); track p.id) {
+      <app-product-card [product]="p" class="fade-in" />
+    }
+  </div>
+  <div class="center-btn">
+    <a routerLink="/shop" class="btn btn-outline btn-lg">Explore all collections <app-icon name="arrow-right" [size]="18" /></a>
+  </div>
+</section>
+
+<!-- SALE BANNER -->
+<section class="section container">
+  <div class="sale" appReveal>
+    <div class="sale-text">
+      <span class="eyebrow light">Limited time</span>
+      <h2>Festive Sale<br /><em>Up to 30% off</em></h2>
+      <p>Banarasi, tissue and Kanchipuram silks at our best prices of the year. Use code <b>FESTIVE20</b> for an extra 20% off.</p>
+      <div class="timer">
+        @for (c of countdown(); track c.label) {
+          <div class="t-box"><b>{{ pad(c.value) }}</b><small>{{ c.label }}</small></div>
+        }
+      </div>
+      <a class="btn btn-gold btn-lg" routerLink="/shop" [queryParams]="{ occasion: 'festive' }">Shop the Sale <app-icon name="arrow-right" [size]="18" /></a>
+    </div>
+    <div class="sale-img">
+      <img [src]="img('1610030469983-98e550d6193c', 800)" alt="Festive Banarasi saree" loading="lazy" appImgFallback />
+      <span class="sticker">-30%</span>
+    </div>
+  </div>
+</section>
+
+<!-- BRIDAL SPOTLIGHT -->
+<section class="section container">
+  <div class="section-head" appReveal>
+    <div>
+      <span class="eyebrow">For the bride &amp; her tribe</span>
+      <h2>Bridal &amp; Wedding Picks</h2>
+    </div>
+    <a routerLink="/shop" [queryParams]="{ occasion: 'wedding' }" class="link-arrow">View all <app-icon name="arrow-right" [size]="16" /></a>
+  </div>
+  <div class="product-grid">
+    @for (p of bridal(); track p.id) {
+      <app-product-card [product]="p" />
+    }
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="section container lookbook">
+  <div class="look-img" appReveal>
+    <img [src]="img('1617627143750-d86bc21e42bb', 900)" alt="Woman in red silk saree" loading="lazy" appImgFallback />
+  </div>
+  <div class="look-text" [appReveal]="120">
+    <app-logo variant="mark" class="story-mark" />
+    <span class="eyebrow">Our Story</span>
+    <h2>Woven with love,<br />worn with pride</h2>
+    <p>From the looms of Kanchipuram and Varanasi to your wardrobe, Mythri Fashions brings you sarees, lehengas and suits that honour Indian craftsmanship. Every piece is quality-checked, silk-mark assured and lovingly packed.</p>
+    <div class="stats">
+      <div><b>50K+</b><small>Happy women</small></div>
+      <div><b>300+</b><small>Weaver families</small></div>
+      <div><b>4.8★</b><small>Average rating</small></div>
+    </div>
+    <a routerLink="/contact" class="btn btn-primary">Visit our store <app-icon name="pin" [size]="18" /></a>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section container">
+  <div class="section-head" appReveal>
+    <div>
+      <span class="eyebrow">Testimonials</span>
+      <h2>Loved by women across India</h2>
+    </div>
+    <div class="nav-btns">
+      <button class="round-btn" (click)="scrollReviews(-1)" aria-label="Previous reviews"><app-icon name="chevron-left" /></button>
+      <button class="round-btn" (click)="scrollReviews(1)" aria-label="Next reviews"><app-icon name="chevron-right" /></button>
+    </div>
+  </div>
+  <div class="reviews" #track>
+    @for (t of testimonials; track t.name; let i = $index) {
+      <figure class="review" [appReveal]="i * 80">
+        <app-rating [value]="t.rating" [size]="16" />
+        <blockquote>“{{ t.text }}”</blockquote>
+        <figcaption>
+          <span class="avatar">{{ t.name.charAt(0) }}</span>
+          <span><b>{{ t.name }}</b><small>{{ t.city }} · Verified buyer</small></span>
+        </figcaption>
+      </figure>
+    }
+  </div>
+</section>
+
+<!-- INSTAGRAM -->
+<section class="section container">
+  <div class="insta" appReveal>
+    <div class="insta-text">
+      <app-icon name="instagram" [size]="34" />
+      <h2>#MythriWomen</h2>
+      <p>Tag us in your Mythri moments for a chance to be featured. Behind-the-loom stories, styling tips and new drops — every day.</p>
+      <a href="#" (click)="$event.preventDefault()" class="btn btn-primary">Follow &#64;mythrifashions</a>
+    </div>
+    <div class="insta-grid">
+      @for (g of instagram; track $index) {
+        <a href="#" (click)="$event.preventDefault()" class="insta-item" aria-label="Instagram post">
+          <img [src]="pimg(g, 400)" alt="" loading="lazy" appImgFallback />
+          <span><app-icon name="heart" [filled]="true" [size]="22" /></span>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section class="section container">
+  <div class="newsletter" appReveal>
+    <app-icon name="gift" [size]="40" class="nl-icon" />
+    <h2>Join the Mythri Circle</h2>
+    <p>Early access to new weaves, festive offers and 10% off your first order.</p>
+    @if (subscribed()) {
+      <div class="nl-success"><app-icon name="check" [size]="20" /> You're in! Use code <b>MYTHRI10</b> on your first order.</div>
+    } @else {
+      <form class="nl-form" (submit)="$event.preventDefault(); subscribe()" novalidate>
+        <input
+          #emailInput
+          type="email"
+          placeholder="Enter your email address"
+          [value]="email()"
+          (input)="email.set(emailInput.value); emailError.set('')"
+          [class.invalid]="emailError()"
+          aria-label="Email address"
+        />
+        <button class="btn btn-primary" type="submit">Subscribe</button>
+      </form>
+      @if (emailError()) { <small class="nl-error">{{ emailError() }}</small> }
+    }
+  </div>
+</section>

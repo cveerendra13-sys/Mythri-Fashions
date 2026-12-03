@@ -1,0 +1,192 @@
+<div class="topbar" role="region" aria-label="Offers">
+  <div class="container topbar-inner">
+    <div class="marquee-wrap">
+      <div class="marquee">
+        @for (n of [1, 2]; track n) {
+          <span>✨ Festive Sale — Extra 10% off with code <b>MYTHRI10</b></span>
+          <span>🚚 Free shipping across India above ₹1,999</span>
+          <span>💳 Cash on delivery &amp; easy UPI payments</span>
+          <span>🪡 Free blouse fall &amp; pico on every saree</span>
+        }
+      </div>
+    </div>
+    <a class="wa-top" href="https://wa.me/919876543210" target="_blank" rel="noopener">
+      <app-icon name="message" [size]="14" /> +91 98765 43210
+    </a>
+  </div>
+</div>
+
+<header class="header" [class.scrolled]="scrolled()">
+  <div class="container bar">
+    <button class="icon-btn menu-btn" (click)="menuOpen.set(true)" aria-label="Open menu">
+      <app-icon name="menu" [size]="22" />
+    </button>
+
+    <a routerLink="/" class="brand" aria-label="Mythri Fashions home">
+      <app-logo />
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="exact">Home</a>
+      <div class="has-mega" (mouseenter)="openMega()" (mouseleave)="closeMega()" (focusin)="openMega()">
+        <a routerLink="/shop" routerLinkActive="active" [routerLinkActiveOptions]="exact" [attr.aria-expanded]="megaOpen()">
+          Shop <app-icon name="chevron-down" [size]="14" />
+        </a>
+      </div>
+      @for (l of links; track l.label) {
+        <a [routerLink]="l.path" [queryParams]="l.query" routerLinkActive="active" [routerLinkActiveOptions]="exact">{{ l.label }}</a>
+      }
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+    </nav>
+
+    <div class="actions">
+      <button class="icon-btn" (click)="toggleSearch()" aria-label="Search" [class.on]="searchOpen()">
+        <app-icon [name]="searchOpen() ? 'x' : 'search'" />
+      </button>
+      <button class="icon-btn theme-btn" (click)="theme.toggle()" [attr.aria-label]="theme.dark() ? 'Light mode' : 'Dark mode'">
+        <app-icon [name]="theme.dark() ? 'sun' : 'moon'" />
+      </button>
+      @if (auth.isAdmin()) {
+        <a class="admin-pill" routerLink="/admin"><app-icon name="grid" [size]="15" /> Admin</a>
+      }
+      <a class="icon-btn hide-sm" [routerLink]="auth.isLoggedIn() ? '/account' : '/login'" [attr.aria-label]="auth.isLoggedIn() ? 'My account' : 'Sign in'" [title]="auth.isLoggedIn() ? auth.user()?.name : 'Sign in'">
+        @if (auth.isLoggedIn()) { <span class="me">{{ (auth.user()?.name ?? '?').charAt(0) }}</span> } @else { <app-icon name="user" /> }
+      </a>
+      <a class="icon-btn hide-sm" routerLink="/wishlist" aria-label="Wishlist">
+        <app-icon name="heart" />
+        @if (wishlist.count()) { <span class="count">{{ wishlist.count() }}</span> }
+      </a>
+      <button class="icon-btn" (click)="cart.drawerOpen.set(true)" aria-label="Shopping bag" [class.bump]="bump()">
+        <app-icon name="bag" />
+        @if (cart.count()) { <span class="count">{{ cart.count() }}</span> }
+      </button>
+    </div>
+  </div>
+
+  <!-- Mega menu -->
+  <div class="mega" [class.open]="megaOpen()" (mouseenter)="openMega()" (mouseleave)="closeMega()">
+    <div class="container mega-grid">
+      <div>
+        <h4>Shop by Style</h4>
+        @for (c of products.categories; track c.key) {
+          <a routerLink="/shop" [queryParams]="{ category: c.key }">{{ c.label }}</a>
+        }
+        <a routerLink="/shop" class="all">View all <app-icon name="arrow-right" [size]="14" /></a>
+      </div>
+      <div>
+        <h4>Shop by Occasion</h4>
+        @for (o of occasions; track o.key) {
+          <a routerLink="/shop" [queryParams]="{ occasion: o.key }">{{ o.label }}</a>
+        }
+      </div>
+      <div>
+        <h4>Shop by Fabric</h4>
+        @for (f of fabrics; track f) {
+          <a routerLink="/shop" [queryParams]="{ fabric: f }">{{ f }}</a>
+        }
+      </div>
+      <div>
+        <h4>Shop by Budget</h4>
+        @for (b of budgets; track b.label) {
+          <a routerLink="/shop" [queryParams]="{ max: b.price }">Under {{ b.price | currency: 'INR' : 'symbol' : '1.0-0' }}</a>
+        }
+      </div>
+      <a class="feature-card" routerLink="/shop" [queryParams]="{ category: 'bridal' }">
+        <img [src]="img(products.categories[1].image, 500)" alt="Bridal collection" appImgFallback />
+        <span><small>New season</small>The Bridal Edit <app-icon name="arrow-right" [size]="16" /></span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Search panel -->
+  <div class="search-panel" [class.open]="searchOpen()">
+    <div class="container">
+      <form class="search-box" (submit)="$event.preventDefault(); submitSearch()">
+        <app-icon name="search" />
+        <input
+          #searchInput
+          type="search"
+          placeholder="Search Kanchipuram sarees, lehengas, kurtis…"
+          [value]="query()"
+          (input)="query.set(searchInput.value)"
+          aria-label="Search products"
+        />
+        <button class="btn btn-primary btn-sm" type="submit">Search</button>
+      </form>
+
+      @if (query().trim() && results().length) {
+        <ul class="results">
+          @for (p of results(); track p.id) {
+            <li>
+              <a [routerLink]="['/product', p.id]">
+                <span class="thumb"><img [src]="pimg(p, 120)" [alt]="p.name" appImgFallback /></span>
+                <span class="r-name">{{ p.name }}<small>{{ products.categoryLabel(p.category) }} · {{ p.fabricType }}</small></span>
+                <span class="r-price">{{ p.price | currency: 'INR' : 'symbol' : '1.0-0' }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      } @else if (query().trim()) {
+        <p class="no-results">No matches for “{{ query() }}”. Try another word.</p>
+      } @else {
+        <div class="popular">
+          <span>Popular:</span>
+          @for (t of popular; track t) {
+            <button class="chip" type="button" (click)="searchFor(t)">{{ t }}</button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</header>
+<div class="search-backdrop" [class.open]="searchOpen() || megaOpen()" (click)="closeAll()"></div>
+
+<!-- Mobile drawer -->
+<div class="overlay" [class.open]="menuOpen()" (click)="menuOpen.set(false)"></div>
+<aside class="drawer" [class.open]="menuOpen()" aria-label="Menu" [attr.aria-hidden]="!menuOpen()">
+  <div class="drawer-head">
+    <app-logo />
+    <button class="icon-btn" (click)="menuOpen.set(false)" aria-label="Close menu">
+      <app-icon name="x" />
+    </button>
+  </div>
+
+  <nav class="drawer-nav">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="exact" [style.--i]="0">Home <app-icon name="chevron-right" [size]="18" /></a>
+    <a routerLink="/shop" routerLinkActive="active" [routerLinkActiveOptions]="exact" [style.--i]="1">Shop All <app-icon name="chevron-right" [size]="18" /></a>
+    @for (l of links; track l.label; let i = $index) {
+      <a [routerLink]="l.path" [queryParams]="l.query" routerLinkActive="active" [routerLinkActiveOptions]="exact" [style.--i]="i + 2">
+        {{ l.label }} <app-icon name="chevron-right" [size]="18" />
+      </a>
+    }
+    <a routerLink="/contact" routerLinkActive="active" [style.--i]="7">Contact Us <app-icon name="chevron-right" [size]="18" /></a>
+  </nav>
+
+  <div class="drawer-sec">
+    <h4>Shop by Occasion</h4>
+    <div class="drawer-occ">
+      @for (o of occasions; track o.key) {
+        <a routerLink="/shop" [queryParams]="{ occasion: o.key }" class="mini-cat">
+          <img [src]="pimg(o, 160)" [alt]="o.label" appImgFallback />
+          <span>{{ o.label }}</span>
+        </a>
+      }
+    </div>
+  </div>
+
+  <div class="drawer-foot">
+    @if (auth.isLoggedIn()) {
+      <a routerLink="/account" class="btn btn-primary btn-block"><app-icon name="user" [size]="18" /> My Account</a>
+      @if (auth.isAdmin()) { <a routerLink="/admin" class="btn btn-gold btn-block"><app-icon name="grid" [size]="18" /> Admin Panel</a> }
+    } @else {
+      <a routerLink="/login" class="btn btn-primary btn-block"><app-icon name="user" [size]="18" /> Sign in / Register</a>
+    }
+    <a routerLink="/wishlist" class="btn btn-outline btn-block">
+      <app-icon name="heart" [size]="18" /> Wishlist ({{ wishlist.count() }})
+    </a>
+    <button class="btn btn-ghost btn-block" (click)="theme.toggle()">
+      <app-icon [name]="theme.dark() ? 'sun' : 'moon'" [size]="18" />
+      {{ theme.dark() ? 'Light' : 'Dark' }} mode
+    </button>
+  </div>
+</aside>

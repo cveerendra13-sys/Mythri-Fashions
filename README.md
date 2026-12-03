@@ -2,15 +2,30 @@
 
 Online store for women's Indian ethnic wear — sarees, bridal silks, lehengas, suits and kurtis — with a staff-only admin console.
 
-## Branches
+## Project layout
 
-| Branch | Contents |
+| Folder | Contents |
 |---|---|
-| [`mythri_FE`](../../tree/mythri_FE) | Angular 22 storefront + admin console |
-| [`mythri_BE`](../../tree/mythri_BE) | ASP.NET Core 8 API (`backend/MythriFashions.Api`) |
-| `main` | Shared project tooling (Claude Code / MCP configuration) |
+| [`FrontEnd/`](FrontEnd) | Angular 22 storefront + staff admin console |
+| [`BackEnd/`](BackEnd) | ASP.NET Core 8 API (`BackEnd/MythriFashions.Api`) |
 
-See each branch's README for setup and run instructions.
+The same code is also kept on the `mythri_FE` and `mythri_BE` branches.
+
+## Quick start
+
+```bash
+# API → http://localhost:5080
+cd BackEnd/MythriFashions.Api
+cp appsettings.Development.example.json appsettings.Development.json   # then set Jwt:Key and Seed:AdminPassword
+dotnet run --launch-profile http
+
+# Website → http://localhost:4200 (in a second terminal)
+cd FrontEnd
+npm install
+npm start
+```
+
+See [FrontEnd/README.md](FrontEnd/README.md) and [BackEnd/README.md](BackEnd/README.md) for details.
 
 ## Claude Code setup
 

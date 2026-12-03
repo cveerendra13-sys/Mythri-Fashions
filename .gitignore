@@ -1,3 +1,6 @@
 # Claude Code — personal, per-machine settings
 .claude/settings.local.json
 .claude/worktrees/
+
+# Backend secrets — copy appsettings.Development.example.json instead
+BackEnd/**/appsettings.Development.json
