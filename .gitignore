@@ -1,0 +1,4 @@
+# Local secrets — copy appsettings.Development.example.json instead
+backend/**/appsettings.Development.json
+.vs/
+.vscode/
